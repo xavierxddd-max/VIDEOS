@@ -3,14 +3,17 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [sin, con]
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o proyecto.zip
+      - run: unzip -o ${{ matrix.v }}.zip
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10.2' }
       - run: gradle assembleDebug -Dorg.gradle.jvmargs=-Xmx4g
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: app/build/outputs/apk/debug/*.apk }
-        
+        with: { name: 'apk-${{ matrix.v }}', path: 'app/build/outputs/apk/debug/*.apk' }
